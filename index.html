@@ -1,0 +1,1117 @@
+  <!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COSMOS — Beyond the Infinite</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #03020a;
+    --deep: #07051a;
+    --nebula1: #1a0a3a;
+    --nebula2: #0a1535;
+    --star: #e8dfc8;
+    --gold: #c9a84c;
+    --aurora1: #4a1a6b;
+    --aurora2: #0d3060;
+    --accent: #7b5ea7;
+    --glow: rgba(123,94,167,0.4);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--void);
+    color: var(--star);
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  #cursor {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: screen;
+  }
+  #cursor-trail {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(201,168,76,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.18s ease, opacity 0.3s;
+  }
+
+  /* Star canvas */
+  #star-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Nav */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2rem 4rem;
+    mix-blend-mode: normal;
+  }
+  nav::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(3,2,10,0.9), transparent);
+    z-index: -1;
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .nav-links {
+    display: flex; gap: 3rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(232,223,200,0.6);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  /* ======================== HERO ======================== */
+  #hero {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .hero-painting {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .hero-painting svg {
+    width: 100%; height: 100%;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 1.2s 0.5s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4rem, 10vw, 9rem);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    opacity: 0;
+    animation: fadeUp 1.4s 0.8s forwards;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+    display: block;
+  }
+
+  .hero-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 300;
+    font-style: italic;
+    color: rgba(232,223,200,0.55);
+    margin-top: 2rem;
+    letter-spacing: 0.08em;
+    opacity: 0;
+    animation: fadeUp 1.4s 1.2s forwards;
+  }
+
+  .hero-cta {
+    margin-top: 4rem;
+    display: flex; gap: 1.5rem; justify-content: center;
+    opacity: 0;
+    animation: fadeUp 1.2s 1.6s forwards;
+  }
+
+  .btn-primary {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    padding: 1rem 2.5rem;
+    background: var(--gold);
+    color: var(--void);
+    border: none;
+    cursor: none;
+    text-decoration: none;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(201,168,76,0.3);
+  }
+
+  .btn-ghost {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    padding: 1rem 2.5rem;
+    background: transparent;
+    color: var(--star);
+    border: 1px solid rgba(232,223,200,0.3);
+    cursor: none;
+    text-decoration: none;
+    transition: border-color 0.3s, color 0.3s;
+  }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+  .scroll-indicator {
+    position: absolute;
+    bottom: 3rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.75rem;
+    opacity: 0;
+    animation: fadeIn 1s 2.5s forwards;
+  }
+  .scroll-indicator span {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: rgba(232,223,200,0.4);
+  }
+  .scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, rgba(232,223,200,0.4), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  /* ======================== ORBIT SECTION ======================== */
+  #orbit {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .orbit-system {
+    position: relative;
+    width: 600px; height: 600px;
+  }
+
+  .orbit-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.15);
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    animation: rotate linear infinite;
+  }
+  .orbit-ring:nth-child(1) { width: 180px; height: 180px; animation-duration: 8s; }
+  .orbit-ring:nth-child(2) { width: 310px; height: 310px; animation-duration: 18s; border-color: rgba(123,94,167,0.2); }
+  .orbit-ring:nth-child(3) { width: 460px; height: 460px; animation-duration: 32s; border-color: rgba(13,48,96,0.3); }
+  .orbit-ring:nth-child(4) { width: 590px; height: 590px; animation-duration: 50s; border-color: rgba(201,168,76,0.08); }
+
+  .sun {
+    position: absolute;
+    width: 80px; height: 80px;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffd87a 0%, #c9a84c 40%, rgba(201,168,76,0.1) 70%, transparent 100%);
+    animation: pulse 4s ease-in-out infinite;
+    box-shadow: 0 0 60px rgba(201,168,76,0.4), 0 0 120px rgba(201,168,76,0.15);
+  }
+
+  .planet {
+    position: absolute;
+    border-radius: 50%;
+    top: 50%; left: 50%;
+  }
+  .planet-1 {
+    width: 18px; height: 18px;
+    margin: -9px 0 0 -9px;
+    background: radial-gradient(135deg, #7b5ea7, #2a1a4a);
+    box-shadow: 0 0 20px rgba(123,94,167,0.5);
+    transform-origin: 0 0;
+    animation: orbit1 8s linear infinite;
+  }
+  .planet-2 {
+    width: 28px; height: 28px;
+    margin: -14px 0 0 -14px;
+    background: radial-gradient(135deg, #4a8fc7, #0d2a50);
+    box-shadow: 0 0 25px rgba(74,143,199,0.5);
+    animation: orbit2 18s linear infinite;
+  }
+  .planet-3 {
+    width: 22px; height: 22px;
+    margin: -11px 0 0 -11px;
+    background: radial-gradient(135deg, #c74a4a, #501010);
+    box-shadow: 0 0 20px rgba(199,74,74,0.4);
+    animation: orbit3 32s linear infinite;
+  }
+
+  .orbit-text {
+    position: absolute;
+    right: -200px; top: 50%;
+    transform: translateY(-50%);
+    max-width: 180px;
+  }
+  .orbit-text h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+  .orbit-text p {
+    font-size: 1.05rem;
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.7;
+    color: rgba(232,223,200,0.6);
+  }
+
+  /* ======================== NEBULA SECTION ======================== */
+  #nebula {
+    position: relative;
+    min-height: 100vh;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    padding: 10rem 6rem;
+  }
+
+  .nebula-bg {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .nebula-bg svg {
+    width: 100%; height: 100%;
+    position: absolute; inset: 0;
+  }
+
+  .nebula-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2px;
+    width: 100%;
+  }
+
+  .nebula-card {
+    background: rgba(3,2,10,0.6);
+    border: 1px solid rgba(201,168,76,0.1);
+    padding: 3rem 2.5rem;
+    transition: background 0.5s, border-color 0.5s, transform 0.4s;
+    cursor: none;
+    backdrop-filter: blur(8px);
+  }
+  .nebula-card:hover {
+    background: rgba(26,10,58,0.8);
+    border-color: rgba(201,168,76,0.3);
+    transform: translateY(-4px);
+  }
+  .nebula-card-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 4rem;
+    font-weight: 300;
+    color: rgba(201,168,76,0.2);
+    line-height: 1;
+    margin-bottom: 1.5rem;
+    font-style: italic;
+  }
+  .nebula-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+  .nebula-card p {
+    font-size: 1rem;
+    font-weight: 300;
+    line-height: 1.8;
+    color: rgba(232,223,200,0.5);
+  }
+
+  /* ======================== GALLERY SECTION ======================== */
+  #gallery {
+    position: relative;
+    z-index: 1;
+    padding: 8rem 0;
+    overflow: hidden;
+  }
+
+  .gallery-header {
+    text-align: center;
+    margin-bottom: 5rem;
+    padding: 0 4rem;
+  }
+  .gallery-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 6vw, 5rem);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+  .gallery-header h2 em { color: var(--gold); }
+
+  .gallery-track {
+    display: flex;
+    gap: 3px;
+  }
+
+  .gallery-item {
+    flex: 0 0 33.333%;
+    height: 60vh;
+    overflow: hidden;
+    position: relative;
+    cursor: none;
+  }
+  .gallery-item svg {
+    width: 100%; height: 100%;
+    transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .gallery-item:hover svg { transform: scale(1.06); }
+
+  .gallery-item-label {
+    position: absolute;
+    bottom: 2rem; left: 2rem;
+    z-index: 2;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.4s, transform 0.4s;
+  }
+  .gallery-item:hover .gallery-item-label {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .gallery-item-label span {
+    display: block;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.25rem;
+  }
+  .gallery-item-label h4 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--star);
+  }
+
+  /* ======================== QUOTE ======================== */
+  #quote-section {
+    position: relative;
+    z-index: 1;
+    padding: 12rem 4rem;
+    text-align: center;
+    overflow: hidden;
+  }
+  .quote-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 4vw, 3.2rem);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.4;
+    color: rgba(232,223,200,0.8);
+    max-width: 900px;
+    margin: 0 auto 2rem;
+    position: relative;
+    z-index: 2;
+  }
+  .quote-text::before {
+    content: '"';
+    font-size: 8rem;
+    color: rgba(201,168,76,0.1);
+    position: absolute;
+    top: -3rem; left: -3rem;
+    font-style: normal;
+    line-height: 1;
+    z-index: -1;
+  }
+  .quote-attr {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    position: relative; z-index: 2;
+  }
+  .quote-bg-text {
+    position: absolute;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22vw;
+    font-weight: 300;
+    color: rgba(201,168,76,0.025);
+    white-space: nowrap;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    user-select: none;
+    font-style: italic;
+  }
+
+  /* ======================== FOOTER ======================== */
+  footer {
+    position: relative;
+    z-index: 1;
+    padding: 4rem;
+    border-top: 1px solid rgba(201,168,76,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .footer-note {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.9rem;
+    font-style: italic;
+    color: rgba(232,223,200,0.3);
+  }
+
+  /* ======================== ANIMATIONS ======================== */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes rotate {
+    from { transform: translate(-50%,-50%) rotate(0deg); }
+    to   { transform: translate(-50%,-50%) rotate(360deg); }
+  }
+  @keyframes orbit1 {
+    from { transform: rotate(0deg) translateX(90px) rotate(0deg); }
+    to   { transform: rotate(360deg) translateX(90px) rotate(-360deg); }
+  }
+  @keyframes orbit2 {
+    from { transform: rotate(60deg) translateX(155px) rotate(-60deg); }
+    to   { transform: rotate(420deg) translateX(155px) rotate(-420deg); }
+  }
+  @keyframes orbit3 {
+    from { transform: rotate(130deg) translateX(230px) rotate(-130deg); }
+    to   { transform: rotate(490deg) translateX(230px) rotate(-490deg); }
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 60px rgba(201,168,76,0.4), 0 0 120px rgba(201,168,76,0.15); transform: translate(-50%,-50%) scale(1); }
+    50%       { box-shadow: 0 0 80px rgba(201,168,76,0.6), 0 0 160px rgba(201,168,76,0.2); transform: translate(-50%,-50%) scale(1.05); }
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50%       { opacity: 1;   transform: scaleY(0.7); }
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.2; }
+  }
+  @keyframes nebulaDrift {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33%       { transform: translate(20px, -15px) scale(1.02); }
+    66%       { transform: translate(-10px, 10px) scale(0.98); }
+  }
+
+  /* Section entrance animations */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.25s; }
+  .reveal-delay-3 { transition-delay: 0.4s; }
+
+  /* Horizontal scrolling marquee */
+  .marquee-wrap {
+    overflow: hidden;
+    border-top: 1px solid rgba(201,168,76,0.1);
+    border-bottom: 1px solid rgba(201,168,76,0.1);
+    padding: 1.5rem 0;
+    position: relative;
+    z-index: 1;
+  }
+  .marquee-track {
+    display: flex;
+    gap: 4rem;
+    width: max-content;
+    animation: marquee 30s linear infinite;
+  }
+  .marquee-item {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-style: italic;
+    color: rgba(232,223,200,0.25);
+    white-space: nowrap;
+    display: flex; align-items: center; gap: 2rem;
+  }
+  .marquee-item::after {
+    content: '✦';
+    color: var(--gold);
+    opacity: 0.5;
+    font-style: normal;
+    font-size: 0.5rem;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-trail"></div>
+<canvas id="star-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Cosmos</div>
+  <ul class="nav-links">
+    <li><a href="#orbit">Universe</a></li>
+    <li><a href="#nebula">Nebulae</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#quote-section">Philosophy</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-painting">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="heroCore" cx="50%" cy="55%" r="60%">
+          <stop offset="0%" stop-color="#2d1060" stop-opacity="0.9"/>
+          <stop offset="40%" stop-color="#0d1a40" stop-opacity="0.8"/>
+          <stop offset="100%" stop-color="#03020a" stop-opacity="1"/>
+        </radialGradient>
+        <radialGradient id="nebGlow1" cx="30%" cy="40%" r="40%">
+          <stop offset="0%" stop-color="#5c1a9e" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#03020a" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="nebGlow2" cx="75%" cy="65%" r="35%">
+          <stop offset="0%" stop-color="#0d4a8c" stop-opacity="0.4"/>
+          <stop offset="100%" stop-color="#03020a" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="nebGlow3" cx="85%" cy="20%" r="25%">
+          <stop offset="0%" stop-color="#8c3a0d" stop-opacity="0.2"/>
+          <stop offset="100%" stop-color="#03020a" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="galCenter" cx="50%" cy="55%" r="18%">
+          <stop offset="0%" stop-color="#c9a84c" stop-opacity="0.6"/>
+          <stop offset="30%" stop-color="#a05c20" stop-opacity="0.2"/>
+          <stop offset="100%" stop-color="#03020a" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="softBlur">
+          <feGaussianBlur stdDeviation="3"/>
+        </filter>
+        <filter id="starGlow">
+          <feGaussianBlur stdDeviation="1.5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <!-- Deep space -->
+      <rect width="1440" height="900" fill="#03020a"/>
+      <rect width="1440" height="900" fill="url(#heroCore)"/>
+      <rect width="1440" height="900" fill="url(#nebGlow1)"/>
+      <rect width="1440" height="900" fill="url(#nebGlow2)"/>
+      <rect width="1440" height="900" fill="url(#nebGlow3)"/>
+      <!-- Galactic center glow -->
+      <rect width="1440" height="900" fill="url(#galCenter)"/>
+      <!-- Spiral arms - painted strokes -->
+      <g opacity="0.12" filter="url(#softBlur)">
+        <path d="M720,495 C680,440 620,390 540,360 C460,330 380,340 320,370 C260,400 230,440 240,480" fill="none" stroke="#7b5ea7" stroke-width="80"/>
+        <path d="M720,495 C760,450 820,410 900,390 C980,370 1060,380 1120,410 C1180,440 1200,480 1190,520" fill="none" stroke="#4a7eb5" stroke-width="70"/>
+        <path d="M720,495 C700,540 680,600 700,660 C720,720 760,760 800,770" fill="none" stroke="#5c1a9e" stroke-width="60"/>
+        <path d="M720,495 C740,450 760,390 740,330 C720,270 680,230 640,220" fill="none" stroke="#0d4a8c" stroke-width="55"/>
+      </g>
+      <!-- Dust lanes -->
+      <g opacity="0.08">
+        <path d="M400,300 Q600,350 720,495 Q840,640 1000,680" fill="none" stroke="#c9a84c" stroke-width="120"/>
+        <path d="M350,600 Q550,540 720,495 Q890,450 1100,350" fill="none" stroke="#7b5ea7" stroke-width="90"/>
+      </g>
+      <!-- Star clusters - painted dots -->
+      <g filter="url(#starGlow)">
+        <!-- Dense core region -->
+        <circle cx="720" cy="495" r="3" fill="#ffd87a" opacity="0.9"/>
+        <circle cx="716" cy="490" r="2" fill="#fff5d6" opacity="0.8"/>
+        <circle cx="724" cy="498" r="1.5" fill="#c9a84c" opacity="0.7"/>
+        <!-- Surrounding field -->
+        <circle cx="580" cy="380" r="2" fill="#fff5d6" opacity="0.7"/>
+        <circle cx="620" cy="340" r="1.5" fill="#c8d4f0" opacity="0.6"/>
+        <circle cx="660" cy="420" r="1" fill="#fff5d6" opacity="0.5"/>
+        <circle cx="800" cy="420" r="2" fill="#fff5d6" opacity="0.6"/>
+        <circle cx="840" cy="460" r="1.5" fill="#d0e0ff" opacity="0.5"/>
+        <circle cx="760" cy="360" r="1" fill="#ffd87a" opacity="0.5"/>
+        <!-- Far field -->
+        <circle cx="300" cy="250" r="1.5" fill="#fff5d6" opacity="0.5"/>
+        <circle cx="1100" cy="300" r="1.5" fill="#fff5d6" opacity="0.5"/>
+        <circle cx="200" cy="500" r="1" fill="#d0e0ff" opacity="0.4"/>
+        <circle cx="1200" cy="600" r="1.5" fill="#c8d4f0" opacity="0.4"/>
+        <circle cx="450" cy="700" r="1" fill="#fff5d6" opacity="0.3"/>
+        <circle cx="1050" cy="720" r="1" fill="#ffd87a" opacity="0.3"/>
+      </g>
+      <!-- Foreground nebula wisps -->
+      <g opacity="0.06" filter="url(#softBlur)">
+        <ellipse cx="350" cy="350" rx="200" ry="100" fill="#7b5ea7" transform="rotate(-20, 350, 350)"/>
+        <ellipse cx="1100" cy="580" rx="180" ry="80" fill="#0d4a8c" transform="rotate(15, 1100, 580)"/>
+        <ellipse cx="700" cy="200" rx="220" ry="70" fill="#8c3a0d" transform="rotate(-10, 700, 200)"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">The observable universe</p>
+    <h1 class="hero-title">
+      Beyond<br>
+      <em>Infinity</em>
+    </h1>
+    <p class="hero-sub">93 billion light-years of wonder, waiting to be understood</p>
+    <div class="hero-cta">
+      <a href="#orbit" class="btn-primary">Explore</a>
+      <a href="#gallery" class="btn-ghost">Gallery</a>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track" id="marquee">
+    <div class="marquee-item">Milky Way Galaxy</div>
+    <div class="marquee-item">Andromeda Nebula</div>
+    <div class="marquee-item">Black Holes</div>
+    <div class="marquee-item">Dark Matter</div>
+    <div class="marquee-item">Neutron Stars</div>
+    <div class="marquee-item">Quasars</div>
+    <div class="marquee-item">Cosmic Web</div>
+    <div class="marquee-item">Big Bang Theory</div>
+    <div class="marquee-item">Milky Way Galaxy</div>
+    <div class="marquee-item">Andromeda Nebula</div>
+    <div class="marquee-item">Black Holes</div>
+    <div class="marquee-item">Dark Matter</div>
+    <div class="marquee-item">Neutron Stars</div>
+    <div class="marquee-item">Quasars</div>
+    <div class="marquee-item">Cosmic Web</div>
+    <div class="marquee-item">Big Bang Theory</div>
+  </div>
+</div>
+
+<!-- ORBIT SECTION -->
+<section id="orbit" style="position:relative; z-index:1; background: radial-gradient(ellipse at center, rgba(26,10,58,0.5) 0%, transparent 70%);">
+  <div style="display:flex; align-items:center; justify-content:center; min-height:100vh; gap:0; padding:4rem;">
+    <div style="flex:1; max-width:400px; padding-right:4rem;" class="reveal">
+      <p style="font-family:'Syne',sans-serif; font-size:0.65rem; font-weight:700; letter-spacing:0.4em; text-transform:uppercase; color:var(--gold); margin-bottom:1.5rem;">Our Solar System</p>
+      <h2 style="font-family:'Cormorant Garamond',serif; font-size:clamp(2.5rem,4vw,3.5rem); font-weight:300; font-style:italic; line-height:1.15; margin-bottom:1.5rem;">Dancing in<br>the void</h2>
+      <p style="font-size:1rem; font-weight:300; line-height:1.9; color:rgba(232,223,200,0.55); margin-bottom:2rem;">Eight planets trace their eternal paths around our star. Each orbit — a love letter written in gravity and light, spanning billions of years of celestial choreography.</p>
+      <a href="#nebula" class="btn-ghost" style="display:inline-block;">Discover more</a>
+    </div>
+    <div style="flex:0 0 auto; position:relative; width:500px; height:500px;">
+      <div class="orbit-ring"></div>
+      <div class="orbit-ring"></div>
+      <div class="orbit-ring"></div>
+      <div class="orbit-ring"></div>
+      <div class="sun"></div>
+      <div class="planet planet-1"></div>
+      <div class="planet planet-2"></div>
+      <div class="planet planet-3"></div>
+      <!-- Labels -->
+      <div style="position:absolute; top:30%; right:-80px; font-family:'Syne',sans-serif; font-size:0.55rem; letter-spacing:0.3em; text-transform:uppercase; color:rgba(201,168,76,0.5);">Mercury</div>
+      <div style="position:absolute; top:20%; right:-80px; font-family:'Syne',sans-serif; font-size:0.55rem; letter-spacing:0.3em; text-transform:uppercase; color:rgba(74,143,199,0.5);">Earth</div>
+      <div style="position:absolute; bottom:28%; right:-70px; font-family:'Syne',sans-serif; font-size:0.55rem; letter-spacing:0.3em; text-transform:uppercase; color:rgba(199,74,74,0.5);">Mars</div>
+    </div>
+  </div>
+</section>
+
+<!-- NEBULA CARDS -->
+<section id="nebula" style="position:relative; z-index:1; padding:8rem 0;">
+  <div style="text-align:center; margin-bottom:5rem; padding:0 4rem;">
+    <p class="reveal" style="font-family:'Syne',sans-serif; font-size:0.65rem; font-weight:700; letter-spacing:0.4em; text-transform:uppercase; color:var(--gold); margin-bottom:1rem;">Cosmic Phenomena</p>
+    <h2 class="reveal reveal-delay-1" style="font-family:'Cormorant Garamond',serif; font-size:clamp(2.8rem,5vw,4.5rem); font-weight:300; font-style:italic; line-height:1.1;">The universe in<br><em style="color:var(--gold);">three acts</em></h2>
+  </div>
+  <div class="nebula-grid" style="padding:0 4rem; gap:2rem; display:grid; grid-template-columns:1fr 1fr 1fr;">
+    <div class="nebula-card reveal">
+      <div class="nebula-card-num">01</div>
+      <h3>Birth of Stars</h3>
+      <p>Within nebulae — clouds of gas and dust — gravity pulls matter together, igniting the nuclear fusion that births new stars into the cosmos.</p>
+    </div>
+    <div class="nebula-card reveal reveal-delay-1">
+      <div class="nebula-card-num">02</div>
+      <h3>Black Holes</h3>
+      <p>Where gravity bends space-time beyond escape. Singularities of infinite density, consuming light itself — the universe's most enigmatic objects.</p>
+    </div>
+    <div class="nebula-card reveal reveal-delay-2">
+      <div class="nebula-card-num">03</div>
+      <h3>Dark Energy</h3>
+      <p>An invisible force accelerating cosmic expansion. It makes up 68% of the universe, yet its true nature remains one of science's deepest mysteries.</p>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="gallery-header reveal">
+    <h2>Painted in<br><em>Starlight</em></h2>
+    <p style="font-family:'Syne',sans-serif; font-size:0.65rem; letter-spacing:0.3em; text-transform:uppercase; color:rgba(232,223,200,0.3); margin-top:1rem;">Imagined landscapes of the cosmos</p>
+  </div>
+  <div class="gallery-track">
+    <!-- Painting 1: Nebula -->
+    <div class="gallery-item">
+      <svg viewBox="0 0 480 600" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="p1c" cx="40%" cy="45%" r="65%">
+            <stop offset="0%" stop-color="#7b1fa2" stop-opacity="0.9"/>
+            <stop offset="50%" stop-color="#2d0050" stop-opacity="0.8"/>
+            <stop offset="100%" stop-color="#03020a"/>
+          </radialGradient>
+          <radialGradient id="p1g" cx="60%" cy="60%" r="40%">
+            <stop offset="0%" stop-color="#e040fb" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </radialGradient>
+          <radialGradient id="p1b" cx="25%" cy="70%" r="30%">
+            <stop offset="0%" stop-color="#0288d1" stop-opacity="0.4"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </radialGradient>
+        </defs>
+        <rect width="480" height="600" fill="#03020a"/>
+        <rect width="480" height="600" fill="url(#p1c)"/>
+        <rect width="480" height="600" fill="url(#p1g)"/>
+        <rect width="480" height="600" fill="url(#p1b)"/>
+        <!-- Gas filaments -->
+        <path d="M100,200 Q200,250 180,350 Q160,450 250,500" fill="none" stroke="#e040fb" stroke-width="40" opacity="0.08"/>
+        <path d="M300,100 Q350,200 320,300 Q290,400 380,480" fill="none" stroke="#0288d1" stroke-width="30" opacity="0.1"/>
+        <path d="M50,400 Q150,350 200,280 Q250,210 350,200" fill="none" stroke="#7b1fa2" stroke-width="50" opacity="0.12"/>
+        <!-- Stars -->
+        <circle cx="192" cy="218" r="3" fill="#fff" opacity="0.9"/>
+        <circle cx="310" cy="185" r="2" fill="#fff5d6" opacity="0.8"/>
+        <circle cx="135" cy="340" r="1.5" fill="#fff" opacity="0.7"/>
+        <circle cx="380" cy="290" r="2.5" fill="#e8d4ff" opacity="0.85"/>
+        <circle cx="240" cy="450" r="1.5" fill="#fff" opacity="0.6"/>
+        <circle cx="410" cy="520" r="1" fill="#c8d4f0" opacity="0.5"/>
+        <circle cx="80" cy="500" r="2" fill="#fff5d6" opacity="0.6"/>
+        <!-- Hot core star -->
+        <circle cx="192" cy="218" r="8" fill="#fff" opacity="0.15"/>
+        <circle cx="192" cy="218" r="16" fill="#e040fb" opacity="0.05"/>
+      </svg>
+      <div class="gallery-item-label">
+        <span>Nebula</span>
+        <h4>Pillars of Creation</h4>
+      </div>
+    </div>
+
+    <!-- Painting 2: Galaxy collision -->
+    <div class="gallery-item">
+      <svg viewBox="0 0 480 600" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="p2c" cx="45%" cy="50%" r="70%">
+            <stop offset="0%" stop-color="#1a3a6b" stop-opacity="0.9"/>
+            <stop offset="60%" stop-color="#0a1a35" stop-opacity="0.8"/>
+            <stop offset="100%" stop-color="#03020a"/>
+          </radialGradient>
+          <radialGradient id="p2g1" cx="35%" cy="40%" r="30%">
+            <stop offset="0%" stop-color="#c9a84c" stop-opacity="0.5"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </radialGradient>
+          <radialGradient id="p2g2" cx="65%" cy="60%" r="25%">
+            <stop offset="0%" stop-color="#4a8fc7" stop-opacity="0.4"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </radialGradient>
+        </defs>
+        <rect width="480" height="600" fill="#03020a"/>
+        <rect width="480" height="600" fill="url(#p2c)"/>
+        <rect width="480" height="600" fill="url(#p2g1)"/>
+        <rect width="480" height="600" fill="url(#p2g2)"/>
+        <!-- Galaxy 1 spiral arms -->
+        <ellipse cx="190" cy="260" rx="130" ry="50" fill="none" stroke="#c9a84c" stroke-width="18" opacity="0.06" transform="rotate(-30,190,260)"/>
+        <ellipse cx="190" cy="260" rx="80" ry="30" fill="none" stroke="#ffd87a" stroke-width="12" opacity="0.1" transform="rotate(-30,190,260)"/>
+        <!-- Galaxy 2 -->
+        <ellipse cx="310" cy="380" rx="100" ry="40" fill="none" stroke="#4a8fc7" stroke-width="15" opacity="0.08" transform="rotate(20,310,380)"/>
+        <ellipse cx="310" cy="380" rx="60" ry="24" fill="none" stroke="#87ceeb" stroke-width="10" opacity="0.1" transform="rotate(20,310,380)"/>
+        <!-- Tidal stream connecting them -->
+        <path d="M190,260 Q250,310 310,380" fill="none" stroke="#7b5ea7" stroke-width="25" opacity="0.07"/>
+        <!-- Stars -->
+        <circle cx="190" cy="260" r="5" fill="#ffd87a" opacity="0.9"/>
+        <circle cx="310" cy="380" r="4" fill="#87ceeb" opacity="0.8"/>
+        <circle cx="150" cy="230" r="1.5" fill="#fff5d6" opacity="0.7"/>
+        <circle cx="230" cy="290" r="1" fill="#c8d4f0" opacity="0.6"/>
+        <circle cx="270" cy="340" r="1.5" fill="#fff" opacity="0.5"/>
+        <circle cx="350" cy="410" r="1" fill="#fff5d6" opacity="0.6"/>
+        <circle cx="400" cy="200" r="2" fill="#fff" opacity="0.4"/>
+        <circle cx="80" cy="450" r="1.5" fill="#c8d4f0" opacity="0.4"/>
+      </svg>
+      <div class="gallery-item-label">
+        <span>Deep Space</span>
+        <h4>Cosmic Collision</h4>
+      </div>
+    </div>
+
+    <!-- Painting 3: Supernova remnant -->
+    <div class="gallery-item">
+      <svg viewBox="0 0 480 600" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="p3c" cx="50%" cy="48%" r="65%">
+            <stop offset="0%" stop-color="#4a1a0a" stop-opacity="0.9"/>
+            <stop offset="40%" stop-color="#1a0a1a" stop-opacity="0.8"/>
+            <stop offset="100%" stop-color="#03020a"/>
+          </radialGradient>
+          <radialGradient id="p3shock" cx="50%" cy="48%" r="35%">
+            <stop offset="0%" stop-color="#ff6b35" stop-opacity="0.6"/>
+            <stop offset="50%" stop-color="#c9a84c" stop-opacity="0.2"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </radialGradient>
+          <radialGradient id="p3outer" cx="50%" cy="48%" r="50%">
+            <stop offset="60%" stop-color="transparent"/>
+            <stop offset="80%" stop-color="#7b1fa2" stop-opacity="0.15"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </radialGradient>
+        </defs>
+        <rect width="480" height="600" fill="#03020a"/>
+        <rect width="480" height="600" fill="url(#p3c)"/>
+        <rect width="480" height="600" fill="url(#p3shock)"/>
+        <rect width="480" height="600" fill="url(#p3outer)"/>
+        <!-- Blast wave filaments -->
+        <path d="M240,288 L280,200 L240,170 L200,200 Z" fill="#ff6b35" opacity="0.06"/>
+        <path d="M240,288 L340,320 L370,280 L320,240 Z" fill="#ffa040" opacity="0.05"/>
+        <path d="M240,288 L220,400 L260,420 L290,370 Z" fill="#c9a84c" opacity="0.06"/>
+        <path d="M240,288 L140,260 L120,300 L170,340 Z" fill="#ff6b35" opacity="0.05"/>
+        <!-- Shockwave rings -->
+        <circle cx="240" cy="288" r="80" fill="none" stroke="#ff6b35" stroke-width="2" opacity="0.12"/>
+        <circle cx="240" cy="288" r="130" fill="none" stroke="#c9a84c" stroke-width="1.5" opacity="0.08"/>
+        <circle cx="240" cy="288" r="180" fill="none" stroke="#7b1fa2" stroke-width="1" opacity="0.06"/>
+        <!-- Central remnant -->
+        <circle cx="240" cy="288" r="12" fill="#fff5d6" opacity="0.6"/>
+        <circle cx="240" cy="288" r="6" fill="#fff" opacity="0.9"/>
+        <!-- Ejecta stars -->
+        <circle cx="280" cy="200" r="2" fill="#ff6b35" opacity="0.7"/>
+        <circle cx="340" cy="320" r="1.5" fill="#ffa040" opacity="0.6"/>
+        <circle cx="220" cy="400" r="2" fill="#c9a84c" opacity="0.7"/>
+        <circle cx="140" cy="260" r="1.5" fill="#ff6b35" opacity="0.5"/>
+        <!-- Background stars -->
+        <circle cx="100" cy="150" r="1" fill="#fff5d6" opacity="0.4"/>
+        <circle cx="400" cy="120" r="1.5" fill="#c8d4f0" opacity="0.4"/>
+        <circle cx="420" cy="500" r="1" fill="#fff" opacity="0.3"/>
+        <circle cx="60" cy="520" r="1.5" fill="#fff5d6" opacity="0.3"/>
+      </svg>
+      <div class="gallery-item-label">
+        <span>Supernova</span>
+        <h4>Death of a Star</h4>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE SECTION -->
+<section id="quote-section">
+  <div class="quote-bg-text">Cosmos</div>
+  <blockquote class="quote-text reveal">
+    We are a way for the cosmos to know itself. The cosmos is within us. We are made of star-stuff.
+  </blockquote>
+  <p class="quote-attr reveal reveal-delay-1">— Carl Sagan, Cosmos: A Personal Voyage</p>
+</section>
+
+<!-- STATS ROW -->
+<div style="position:relative; z-index:1; display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid rgba(201,168,76,0.1); border-bottom:1px solid rgba(201,168,76,0.1);">
+  <div style="padding:3rem; border-right:1px solid rgba(201,168,76,0.1);" class="reveal">
+    <div style="font-family:'Cormorant Garamond',serif; font-size:3.5rem; font-weight:300; font-style:italic; color:var(--gold); line-height:1;">13.8</div>
+    <div style="font-family:'Syne',sans-serif; font-size:0.6rem; font-weight:700; letter-spacing:0.3em; text-transform:uppercase; color:rgba(232,223,200,0.4); margin-top:0.5rem;">Billion years old</div>
+  </div>
+  <div style="padding:3rem; border-right:1px solid rgba(201,168,76,0.1);" class="reveal reveal-delay-1">
+    <div style="font-family:'Cormorant Garamond',serif; font-size:3.5rem; font-weight:300; font-style:italic; color:var(--gold); line-height:1;">2×10¹²</div>
+    <div style="font-family:'Syne',sans-serif; font-size:0.6rem; font-weight:700; letter-spacing:0.3em; text-transform:uppercase; color:rgba(232,223,200,0.4); margin-top:0.5rem;">Galaxies</div>
+  </div>
+  <div style="padding:3rem; border-right:1px solid rgba(201,168,76,0.1);" class="reveal reveal-delay-2">
+    <div style="font-family:'Cormorant Garamond',serif; font-size:3.5rem; font-weight:300; font-style:italic; color:var(--gold); line-height:1;">93B</div>
+    <div style="font-family:'Syne',sans-serif; font-size:0.6rem; font-weight:700; letter-spacing:0.3em; text-transform:uppercase; color:rgba(232,223,200,0.4); margin-top:0.5rem;">Light-years wide</div>
+  </div>
+  <div style="padding:3rem;" class="reveal reveal-delay-3">
+    <div style="font-family:'Cormorant Garamond',serif; font-size:3.5rem; font-weight:300; font-style:italic; color:var(--gold); line-height:1;">68%</div>
+    <div style="font-family:'Syne',sans-serif; font-size:0.6rem; font-weight:700; letter-spacing:0.3em; text-transform:uppercase; color:rgba(232,223,200,0.4); margin-top:0.5rem;">Dark energy</div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Cosmos</div>
+  <p class="footer-note">A meditation on the infinite</p>
+  <div style="font-family:'Syne',sans-serif; font-size:0.6rem; letter-spacing:0.3em; text-transform:uppercase; color:rgba(232,223,200,0.2);">2026</div>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const trail = document.getElementById('cursor-trail');
+let mx = 0, my = 0, tx = 0, ty = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+
+function animateTrail() {
+  tx += (mx - tx) * 0.12;
+  ty += (my - ty) * 0.12;
+  trail.style.left = tx + 'px';
+  trail.style.top = ty + 'px';
+  requestAnimationFrame(animateTrail);
+}
+animateTrail();
+
+document.querySelectorAll('a, button, .nebula-card, .gallery-item').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '16px';
+    cursor.style.height = '16px';
+    trail.style.opacity = '0.6';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '8px';
+    cursor.style.height = '8px';
+    trail.style.opacity = '1';
+  });
+});
+
+// Star field canvas
+const canvas = document.getElementById('star-canvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  initStars();
+}
+
+function initStars() {
+  stars = [];
+  const count = Math.floor(window.innerWidth * window.innerHeight / 3000);
+  for (let i = 0; i < count; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.5 + 0.2,
+      opacity: Math.random() * 0.7 + 0.1,
+      twinkleSpeed: Math.random() * 0.02 + 0.005,
+      twinkleOffset: Math.random() * Math.PI * 2,
+      color: ['#ffffff','#fff5d6','#c8d4f0','#d4e8ff'][Math.floor(Math.random()*4)]
+    });
+  }
+}
+
+let frame = 0;
+function drawStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  frame += 0.5;
+  stars.forEach(s => {
+    const twinkle = 0.5 + 0.5 * Math.sin(frame * s.twinkleSpeed + s.twinkleOffset);
+    ctx.globalAlpha = s.opacity * twinkle;
+    ctx.fillStyle = s.color;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(drawStars);
+}
+
+window.addEventListener('resize', resize);
+resize();
+drawStars();
+
+// Parallax stars on scroll
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  canvas.style.transform = `translateY(${y * 0.2}px)`;
+});
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+
+reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
